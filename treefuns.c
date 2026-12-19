@@ -9,6 +9,13 @@ typedef struct tnode {
    Treeptr right;
 } Treenode;
 
+typedef struct queue_tr *QueueTr;
+
+typedef struct queue_tr {
+   Treeptr tree;
+   QueueTr next;
+} QueueNode;
+
 Treeptr addtree(Treeptr, int);			// Adds a new node to the tree
 void pretty_print(Treeptr, int);		// Prints tree rotated 90 degrees counterclockwise
 int treedepth(Treeptr);				// Computes the tree depth
@@ -29,9 +36,12 @@ int pathssum(Treeptr, int);			// Counts paths with a given sum
 int leftmost(Treeptr);				// Prints leftmost node of the tree
 int rightmost(Treeptr);				// Prints rightmost node of the tree
 int lrnodes(Treeptr, int *, int *);		// Prints leftmost and rightmost nodes of the tree
+void print_bfs(Treeptr);                        // Prints tree nodes a la bfs
+void insert(QueueTr *, Treeptr);                // Inserts a tree at the start of a queue
+Treeptr pop_last(QueueTr *);			// Pops a tree from the end of a queue
 
-int main(int argc, char *argv[])
-{  Treeptr p;
+int main(int argc, char *argv[]) {
+   Treeptr p;
    int val, selection, l, r;
    p = NULL;
    while (--argc) {				// Initialize tree with the arguments
@@ -57,6 +67,7 @@ int main(int argc, char *argv[])
       printf("15. Print leftmost node\n");
       printf("16. Print rightmost node\n");
       printf("17. Print leftmost and righmost nodes\n");
+      printf("18. Print tree in bfs order\n");
       printf(" 0. Exit\n");
       printf("\n Your selection: ");
       scanf("%d", &selection);
@@ -127,18 +138,22 @@ int main(int argc, char *argv[])
             printf("Rightmost node is %d\n", rightmost(p));
             break;
          case 17:
-           if (lrnodes(p, &l, &r)) {
-              printf("Leftmost node is %d\n", l);
-              printf("Rightmost node is %d\n", r);
-           }
-           break;
+            if (lrnodes(p, &l, &r)) {
+               printf("Leftmost node is %d\n", l);
+               printf("Rightmost node is %d\n", r);
+            }
+            break;
+         case 18:
+            print_bfs(p);
+            printf("\n");
+            break;
        }
    } while (selection != 0);
    return 0;
 }
 
-Treeptr addtree(Treeptr p, int val)
-{  if (p == NULL) {
+Treeptr addtree(Treeptr p, int val) {
+   if (p == NULL) {
       p = malloc(sizeof(Treenode));
       p->value = val;
       p->left = NULL;
@@ -151,8 +166,8 @@ Treeptr addtree(Treeptr p, int val)
    return p;
 }
 
-void pretty_print(Treeptr p, int ident)
-{  int i;
+void pretty_print(Treeptr p, int ident) {
+   int i;
    if (p != NULL) {
       pretty_print(p->right, ident+4);
       for (i=0 ; i<ident ; i++)
@@ -162,8 +177,8 @@ void pretty_print(Treeptr p, int ident)
    }
 }
 
-int treedepth(Treeptr p)
-{  int n1, n2;
+int treedepth(Treeptr p) {
+   int n1, n2;
    if (p == NULL)
       return -1;
    n1 = treedepth(p->left);
@@ -171,37 +186,37 @@ int treedepth(Treeptr p)
    return (n1 > n2) ? n1+1 : n2+1;
 }
 
-void print_preorder(Treeptr p)
-{  if (p != NULL) {
+void print_preorder(Treeptr p) {
+   if (p != NULL) {
       printf("%d ", p->value);
       print_preorder(p->left);
       print_preorder(p->right);
    }
 }
 
-void print_inorder(Treeptr p)
-{  if (p != NULL) {
+void print_inorder(Treeptr p) {
+   if (p != NULL) {
       print_inorder(p->left);
       printf("%d ", p->value);
       print_inorder(p->right);
    }
 }
 
-void print_postorder(Treeptr p)
-{  if (p != NULL) {
+void print_postorder(Treeptr p) {
+   if (p != NULL) {
       print_postorder(p->left);
       print_postorder(p->right);
       printf("%d ", p->value);
    }
 }
 
-void print_paths(Treeptr p)
-{  int path[1000];
+void print_paths(Treeptr p) {
+   int path[1000];
    print_paths_recur(p, path, 0);
 }
 
-void print_paths_recur(Treeptr p, int path[], int length)
-{  if (p != NULL) {
+void print_paths_recur(Treeptr p, int path[], int length) {
+   if (p != NULL) {
       path[length] = p->value;
       length++;
       if (p->left == NULL && p->right == NULL)
@@ -213,29 +228,29 @@ void print_paths_recur(Treeptr p, int path[], int length)
    }
 }
 
-void print_a_path(int path[], int length)
-{  int i;
+void print_a_path(int path[], int length) {
+   int i;
    for (i = 0 ; i < length ; i++)
       printf("%d ", path[i]);
    printf("\n");
 }
 
-int count_nodes(Treeptr p)
-{  if (p == NULL)
+int count_nodes(Treeptr p) {
+   if (p == NULL)
       return 0;
    return count_nodes(p->left) + count_nodes(p->right) + 1;
 }
 
-int count_leaves(Treeptr p)
-{  if (p == NULL)
+int count_leaves(Treeptr p) {
+   if (p == NULL)
       return 0;
    if (p->left == NULL && p->right == NULL)
       return 1;
    return count_leaves(p->left) + count_leaves(p->right);
 }
 
-void print_level(Treeptr p, int depth)
-{  if (p == NULL)
+void print_level(Treeptr p, int depth) {
+   if (p == NULL)
       return;
    if (depth == 1) {
       printf("%d ", p->value);
@@ -245,8 +260,8 @@ void print_level(Treeptr p, int depth)
    print_level(p->right, depth-1);
 }
 
-void mirror_tree(Treeptr p)
-{  Treeptr temp;
+void mirror_tree(Treeptr p) {
+   Treeptr temp;
    if (p != NULL) {
       mirror_tree(p->left);
       mirror_tree(p->right);
@@ -256,8 +271,8 @@ void mirror_tree(Treeptr p)
    }
 }
 
-int treesearch(Treeptr p, int val)
-{  if (p == NULL)
+int treesearch(Treeptr p, int val) {
+   if (p == NULL)
       return 0;
    if (val == p->value)
       return 1;
@@ -267,8 +282,8 @@ int treesearch(Treeptr p, int val)
       return treesearch(p->right, val);
 }
 
-int treedel(Treeptr *pp, int val)
-{  int minv;
+int treedel(Treeptr *pp, int val) {
+   int minv;
    if (*pp == NULL)
       return 0;
    if (val == (*pp)->value) {
@@ -288,8 +303,8 @@ int treedel(Treeptr *pp, int val)
       return treedel(&((*pp)->right), val);
 }
 
-int delmin(Treeptr *pp)
-{  int val;
+int delmin(Treeptr *pp) {
+   int val;
    Treeptr temp;
    if ((*pp)->left == NULL) {
       val = (*pp)->value;
@@ -302,8 +317,8 @@ int delmin(Treeptr *pp)
       return delmin(&((*pp)->left));
 }
 
-int pathssum(Treeptr p, int sum)
-{  if (p == NULL)
+int pathssum(Treeptr p, int sum) {
+   if (p == NULL)
       return (sum == 0);
    sum = sum - p->value;
    if (p->left == NULL && p->right == NULL)
@@ -315,22 +330,55 @@ int pathssum(Treeptr p, int sum)
    return (pathssum(p->left, sum) + pathssum(p->right, sum));
 }
 
-int leftmost(Treeptr p)
-{  if (p->left == NULL)
+int leftmost(Treeptr p) {
+   if (p->left == NULL)
       return p->value;
    return leftmost(p->left);
 }
 
-int rightmost(Treeptr p)
-{  if (p->right == NULL)
+int rightmost(Treeptr p) {
+   if (p->right == NULL)
       return p->value;
    return rightmost(p->right);
 }
 
-int lrnodes(Treeptr p, int *lp, int *rp)
-{  if (p == NULL)
+int lrnodes(Treeptr p, int *lp, int *rp) {
+   if (p == NULL)
       return 0;
    *lp = leftmost(p);
    *rp = rightmost(p);
    return 1;
+}
+
+void print_bfs(Treeptr p) {
+   QueueTr worklist = NULL;
+   Treeptr tmp;
+   insert(&worklist, p);
+   while (worklist) {
+      tmp = pop_last(&worklist);
+      printf("%d ", tmp->value);
+      if (tmp->left)
+         insert(&worklist, tmp->left);
+      if (tmp->right)
+         insert(&worklist, tmp->right);
+   }
+}
+
+void insert(QueueTr *queue, Treeptr p) {
+   QueueTr current =  *queue;
+   QueueTr new = malloc(sizeof(QueueNode));
+   new->tree = p;
+   new->next = current;
+   *queue = new;
+}
+
+Treeptr pop_last(QueueTr *queue) {
+   Treeptr ret;
+   while ((*queue)->next != NULL) {
+      queue = &((*queue)->next);
+   }
+   ret = (*queue)->tree;
+   *queue = NULL;
+   free(*queue);
+   return ret;
 }
